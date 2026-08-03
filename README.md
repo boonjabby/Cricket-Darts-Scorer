@@ -17,53 +17,9 @@ A fast, installable two-player Cricket darts scorer. It works as a normal websit
 - Fully usable offline after the first online load
 - No build tools, dependencies, accounts, or external services
 
-## Publish it on GitHub Pages
+## Open URL on Chrome or Safari
 
-### 1. Create the repository
-
-Create a new repository on GitHub. A name such as `cricket-darts-scorer` works well. It can be public or private, subject to the GitHub Pages options available for your account.
-
-### 2. Add these files
-
-Upload the **contents of this folder** to the repository root—not the enclosing folder. `index.html` should appear at the top level of the repository.
-
-The easiest reliable method is GitHub Desktop:
-
-1. Add this folder as a local repository.
-2. Publish it to GitHub.
-3. Commit and push all files, including the `.github` folder.
-
-You can also use Git from a terminal:
-
-```sh
-git init
-git add .
-git commit -m "Publish Cricket Darts Scorer"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
-```
-
-### 3. Enable GitHub Pages
-
-1. Open the repository on GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **GitHub Actions** as the source.
-4. Open the **Actions** tab and wait for the “Deploy Cricket Darts Scorer to GitHub Pages” workflow to finish.
-
-Your app will normally be available at:
-
-```text
-https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/
-```
-
-If the repository itself is named `YOUR-USERNAME.github.io`, the address is:
-
-```text
-https://YOUR-USERNAME.github.io/
-```
-
-The app deliberately uses relative paths, so both address formats work.
+https://boonjabby.github.io/Cricket-Darts-Scorer/
 
 ## Install on a phone
 
