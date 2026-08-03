@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101722">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cricket Scorer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Cricket Darts Scorer</title>
+  <style>
+    :root{--bg:#0b111a;--panel:#141d29;--panel2:#1b2635;--text:#f5f7fa;--muted:#94a3b8;--gold:#f4b942;--green:#37d67a;--red:#ff6577;--line:#2c3b4f;--shadow:0 10px 35px #0005}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#223047 0,#0b111a 42%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh}
+    button,input{font:inherit} button{touch-action:manipulation} .app{width:min(760px,100%);margin:auto;padding:calc(14px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 13px}.brand{display:flex;align-items:center;gap:10px}.logo{font-size:30px}.brand h1{font-size:clamp(20px,5vw,28px);margin:0;letter-spacing:-.03em}.turn-pill{font-size:13px;font-weight:800;color:#111827;background:var(--gold);padding:7px 10px;border-radius:999px;white-space:nowrap}
+    .players{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}.player{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--shadow);transition:.18s}.player.active{border-color:var(--gold);box-shadow:0 0 0 2px #f4b94228,var(--shadow)}.player input{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:var(--text);font-weight:800;text-align:center;font-size:17px;padding:3px;outline:0}.player input:focus{border-color:var(--gold)}.score{font-size:40px;line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;margin-top:4px}.label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+    .mode-picker{display:grid;grid-template-columns:1fr 1fr;background:#111a26;border:1px solid var(--line);padding:4px;border-radius:13px;margin-bottom:10px}.mode{border:0;background:transparent;color:var(--muted);font-weight:850;padding:10px;border-radius:9px;cursor:pointer}.mode.active{background:var(--gold);color:#111827}.status{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;background:#111a26;border:1px solid var(--line);border-radius:13px;padding:8px 12px;margin-bottom:10px;color:#d8e0eb;font-weight:700}.status.win{background:#123222;border-color:var(--green);color:#a7f3c6}.darts{display:inline-flex;gap:5px;margin-left:7px;vertical-align:middle}.dart{width:8px;height:8px;border-radius:50%;background:#3b4b60}.dart.used{background:var(--gold)}
+    .board{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}.row{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;min-height:78px;border-bottom:1px solid var(--line);position:relative}.row:last-child{border-bottom:0}.target{text-align:center;font-size:25px;font-weight:950;position:relative}.side{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 5px}.marks{height:23px;font-size:20px;font-weight:900;letter-spacing:1px;color:var(--green)}.marks.closed{color:var(--gold)}.hit-buttons{display:flex;gap:4px;width:100%;justify-content:center}.hit{width:34px;height:31px;padding:0;border-radius:8px;border:1px solid #40516a;background:#27364a;color:#fff;font-weight:900;cursor:pointer}.hit:hover:not(:disabled){background:#354a65}.hit:active:not(:disabled){transform:scale(.94)}.hit:disabled{opacity:.25;cursor:not-allowed}.row.fully-closed{background:#0d141e;color:#617086}.row.fully-closed .target:after{content:"";position:absolute;height:3px;background:#738095;width:76%;left:12%;top:50%;transform:rotate(-7deg);border-radius:2px}.row.fully-closed .marks{color:#657386}
+    .simple-hit{width:min(88px,100%);height:36px;border-radius:9px;border:1px solid #40516a;background:#27364a;color:#fff;font-weight:950;cursor:pointer}.simple-hit:disabled{opacity:.25}.actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-top:11px}.action{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#1b2737;color:#fff;font-weight:850;cursor:pointer}.action:hover:not(:disabled){background:#26374c}.action.primary{background:var(--gold);border-color:var(--gold);color:#111827}.action.install{display:none;grid-column:1/-1;background:#163626;border-color:var(--green);color:#baf6d0}.action.install.show{display:block}.action.danger{color:#ffabb5}.action:disabled{opacity:.4}.rules{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:12px 10px 0}
+    .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,18px);background:#edf2f7;color:#111827;padding:10px 15px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:460px){.app{padding-left:8px;padding-right:8px}.row{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);min-height:72px}.target{font-size:22px}.hit{width:30px}.side{padding-inline:2px}.actions{grid-template-columns:1fr 1fr}.action.primary{grid-column:1/-1;grid-row:1}.brand h1{font-size:20px}.turn-pill{font-size:11px}.score{font-size:34px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header><div class="brand"><span class="logo">🎯</span><h1>Cricket Scorer</h1></div><div class="turn-pill" id="roundLabel">Round 1</div></header>
+  <section class="players" aria-label="Players">
+    <div class="player" id="card0"><input id="name0" value="Player 1" maxlength="20" aria-label="Player 1 name"><div class="score" id="score0">0</div><div class="label">points</div></div>
+    <div class="player" id="card1"><input id="name1" value="Player 2" maxlength="20" aria-label="Player 2 name"><div class="score" id="score1">0</div><div class="label">points</div></div>
+  </section>
+  <div class="mode-picker" role="group" aria-label="Scoring mode">
+    <button class="mode" id="simpleMode">Simple taps</button>
+    <button class="mode" id="advancedMode">Advanced S/D/T</button>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <section class="board" id="board" aria-label="Cricket scoreboard"></section>
+  <section class="actions">
+    <button class="action install" id="install">⬇ Install app</button>
+    <button class="action primary" id="miss">Miss / Non-cricket</button>
+    <button class="action" id="undo">↶ Undo</button>
+    <button class="action danger" id="reset">New game</button>
+  </section>
+  <p class="rules" id="rules"></p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  'use strict';
+  const TARGETS = [20,19,18,17,16,15,'Bull'];
+  const STORAGE_KEY = 'cricket-darts-scorer-v3';
+  const blank = () => ({names:['Player 1','Player 2'], scores:[0,0], marks:[{},{}], active:0, darts:0, round:1, winner:null, mode:'simple', history:[]});
+  let state = load();
+  const board = document.getElementById('board');
+
+  function normalize(raw){
+    const s = blank();
+    if(!raw || typeof raw !== 'object') return s;
+    s.names = Array.isArray(raw.names) ? [String(raw.names[0]||'Player 1'),String(raw.names[1]||'Player 2')] : s.names;
+    s.scores = Array.isArray(raw.scores) ? [Number(raw.scores[0])||0,Number(raw.scores[1])||0] : s.scores;
+    s.marks = Array.isArray(raw.marks) ? [raw.marks[0]||{},raw.marks[1]||{}] : s.marks;
+    s.active = raw.active===1?1:0; s.darts=Math.max(0,Math.min(2,Number(raw.darts)||0)); s.round=Math.max(1,Number(raw.round)||1);
+    s.winner = raw.winner===0||raw.winner===1?raw.winner:null; s.mode=raw.mode==='advanced'?'advanced':'simple'; s.history=Array.isArray(raw.history)?raw.history.slice(-100):[];
+    return s;
+  }
+  function load(){try{return normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)))}catch(e){return blank()}}
+  function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+  function key(t){return String(t)}
+  function value(t){return t==='Bull'?25:Number(t)}
+  function getMarks(p,t){return Math.max(0,Math.min(3,Number(state.marks[p][key(t)])||0))}
+  function snapshot(){const {history,...current}=state;state.history.push(JSON.stringify(current));if(state.history.length>100)state.history.shift()}
+  function markGlyph(n){return ['','╱','ⓧ','ⓧ'][n]}
+  function playerName(p){return state.names[p].trim() || `Player ${p+1}`}
+
+  function makeBoard(){
+    board.innerHTML='';
+    TARGETS.forEach(t=>{
+      const row=document.createElement('div'); row.className='row'; row.dataset.target=key(t);
+      row.innerHTML=`<div class="side" data-player="0"><div class="marks"></div><div class="hit-buttons"></div></div><div class="target">${t}</div><div class="side" data-player="1"><div class="marks"></div><div class="hit-buttons"></div></div>`;
+      [0,1].forEach(p=>{
+        const box=row.querySelector(`.side[data-player="${p}"] .hit-buttons`);
+        const simple=document.createElement('button');simple.className='simple-hit';simple.textContent=t;simple.dataset.mode='simple';simple.setAttribute('aria-label',`${playerName(p)} ${t}, one mark`);simple.addEventListener('click',()=>hit(p,t,1));box.appendChild(simple);
+        const types=t==='Bull'?[['S',1],['D',2]]:[['S',1],['D',2],['T',3]];
+        types.forEach(([label,n])=>{const b=document.createElement('button');b.className='hit';b.dataset.mode='advanced';b.textContent=label;b.setAttribute('aria-label',`${playerName(p)} ${label} ${t}`);b.addEventListener('click',()=>hit(p,t,n));box.appendChild(b)});
+      });
+      board.appendChild(row);
+    });
+  }
+  function hit(p,t,count){
+    if(state.winner!==null || p!==state.active || (getMarks(0,t)===3&&getMarks(1,t)===3)) return;
+    snapshot();
+    const before=getMarks(p,t), needed=3-before, used=Math.min(needed,count), overflow=count-used;
+    state.marks[p][key(t)]=before+used;
+    if(overflow>0 && getMarks(1-p,t)<3){const pts=overflow*value(t);state.scores[p]+=pts;toast(`+${pts} points`)}
+    finishDart(); checkWin(); save(); render();
+  }
+  function miss(){if(state.winner!==null)return;snapshot();finishDart();save();render();toast('Miss recorded')}
+  function finishDart(){state.darts++;if(state.darts>=3){state.darts=0;if(state.active===1)state.round++;state.active=1-state.active}}
+  function checkWin(){
+    for(let p=0;p<2;p++){
+      const allClosed=TARGETS.every(t=>getMarks(p,t)===3);
+      if(allClosed && state.scores[p]>=state.scores[1-p]){state.winner=p;return}
+    }
+  }
+  function undo(){
+    if(!state.history.length)return;
+    const hist=state.history; const previous=JSON.parse(hist.pop()); state={...previous,history:hist}; save(); render(); toast('Last dart undone');
+  }
+  function reset(){
+    if(!confirm('Start a new game? Current scores will be cleared.'))return;
+    const names=[...state.names],mode=state.mode;state=blank();state.names=names;state.mode=mode;save();render();toast('New game started');
+  }
+  function setMode(mode){state.mode=mode;save();render();toast(mode==='simple'?'Simple one-tap mode':'Advanced S/D/T mode')}
+  function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1400)}
+  function render(){
+    for(let p=0;p<2;p++){
+      const input=document.getElementById(`name${p}`);if(document.activeElement!==input)input.value=state.names[p];
+      document.getElementById(`score${p}`).textContent=state.scores[p];
+      document.getElementById(`card${p}`).classList.toggle('active',state.winner===null&&state.active===p);
+    }
+    document.getElementById('roundLabel').textContent=`Round ${state.round}`;
+    document.getElementById('simpleMode').classList.toggle('active',state.mode==='simple');
+    document.getElementById('advancedMode').classList.toggle('active',state.mode==='advanced');
+    document.getElementById('rules').innerHTML=state.mode==='simple'?'Every tap = 1 mark and 1 dart<br>Close every target and finish level or ahead to win.':'Single = 1 mark · Double = 2 · Triple = 3<br>Close every target and finish level or ahead to win.';
+    document.querySelectorAll('[data-mode]').forEach(b=>b.style.display=b.dataset.mode===state.mode?'':'none');
+    const dots=`<span class="darts">${[0,1,2].map(i=>`<i class="dart ${i<state.darts?'used':''}"></i>`).join('')}</span>`;
+    const status=document.getElementById('status');
+    if(state.winner!==null){status.className='status win';status.textContent=`🏆 ${playerName(state.winner)} wins!`}
+    else{status.className='status';status.innerHTML=`${playerName(state.active)} to throw ${dots}`}
+    TARGETS.forEach(t=>{
+      const row=board.querySelector(`[data-target="${key(t)}"]`);const full=getMarks(0,t)===3&&getMarks(1,t)===3;row.classList.toggle('fully-closed',full);
+      [0,1].forEach(p=>{
+        const n=getMarks(p,t),mark=row.querySelector(`.side[data-player="${p}"] .marks`);mark.textContent=markGlyph(n);mark.classList.toggle('closed',n===3);
+        row.querySelectorAll(`.side[data-player="${p}"] button`).forEach(b=>{b.disabled=full||state.winner!==null||state.active!==p;if(b.dataset.mode==='simple')b.setAttribute('aria-label',`${playerName(p)} ${t}, one mark`);else b.setAttribute('aria-label',`${playerName(p)} ${b.textContent} ${t}`)});
+      });
+    });
+    document.getElementById('miss').disabled=state.winner!==null;
+    document.getElementById('undo').disabled=!state.history.length;
+  }
+  makeBoard();
+  [0,1].forEach(p=>document.getElementById(`name${p}`).addEventListener('input',e=>{state.names[p]=e.target.value;save();render()}));
+  document.getElementById('simpleMode').addEventListener('click',()=>setMode('simple'));document.getElementById('advancedMode').addEventListener('click',()=>setMode('advanced'));
+  document.getElementById('miss').addEventListener('click',miss);document.getElementById('undo').addEventListener('click',undo);document.getElementById('reset').addEventListener('click',reset);
+  let installPrompt=null;const install=document.getElementById('install');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;install.classList.add('show')});
+  install.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;install.classList.remove('show')});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;install.classList.remove('show');toast('App installed')});
+  if('serviceWorker' in navigator && location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));
+  render();
+})();
+</script>
+</body>
+</html>
