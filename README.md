@@ -35,18 +35,6 @@ Open the address in Safari, tap **Share**, then choose **Add to Home Screen**.
 
 After installation and the first complete load, the scorer launches full-screen and works offline. Scores and unfinished games remain stored only on that device.
 
-## Updating the app
-
-Edit the files, commit, and push to `main`. GitHub Pages redeploys automatically.
-
-For any update that changes app files, also change the cache name at the top of `service-worker.js`, for example:
-
-```js
-const CACHE='cricket-scorer-github-v2';
-```
-
-This prompts installed copies to replace the old offline cache. Users may need to close and reopen the app after the new deployment completes.
-
 ## Run locally
 
 Opening `index.html` directly is enough to use and test the scorer, but install and service-worker features require HTTPS or localhost.
