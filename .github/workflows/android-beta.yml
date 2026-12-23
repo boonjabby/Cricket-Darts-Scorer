@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  browser-tests:
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: android
@@ -31,6 +31,13 @@ jobs:
             android/play-store/feature-graphic.png
             android/play-store/icon-512.png
           if-no-files-found: error
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
