@@ -1,0 +1,51 @@
+name: Android beta build
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-beta.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/logic.cjs
+      - run: npm install --prefix tests --no-audit --no-fund
+      - run: npx --prefix tests playwright install --with-deps chromium
+      - run: node tests/smoke.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cricket-darts-store-screenshots
+          path: |
+            android/play-store/screenshot-*.png
+            android/play-store/feature-graphic.png
+            android/play-store/icon-512.png
+          if-no-files-found: error
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash gradlew --no-daemon :app:lintRelease :app:assembleDebug :app:bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cricket-darts-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cricket-darts-unsigned-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+.gradle/
+**/build/
+.idea/
+local.properties
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+node_modules/
+play-store/screenshot-*.png
